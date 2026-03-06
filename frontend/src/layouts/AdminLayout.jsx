@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Quote,
   Image,
+  Users,
   Home,
   Menu,
   X,
@@ -20,6 +21,7 @@ const NAV = [
   { to: '/admin/grievances', label: 'Grievances', icon: MessageSquare },
   { to: '/admin/testimonials', label: 'Testimonials', icon: Quote },
   { to: '/admin/gallery', label: 'Gallery', icon: Image },
+  { to: '/admin/admins', label: 'Admins', icon: Users },
 ];
 
 function AdminLayout() {

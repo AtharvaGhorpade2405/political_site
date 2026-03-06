@@ -1,13 +1,9 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { Loader2 } from 'lucide-react';
+import apiFetch from '../../utils/apiFetch';
 
-const API = import.meta.env.VITE_API_BASE_URL;
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Resolved'];
-
-const authHeader = () => ({
-  Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`,
-});
 
 const STATUS_COLORS = {
   Pending: 'bg-yellow-100 text-yellow-800',
@@ -23,7 +19,7 @@ function ManageGrievances() {
 
   const fetchAll = async () => {
     try {
-      const res = await fetch(`${API}/api/grievances`, { headers: authHeader() });
+      const res = await apiFetch('/api/grievances');
       setItems(await res.json());
     } catch { toast.error('Failed to load grievances'); }
     finally { setLoading(false); }
@@ -31,9 +27,9 @@ function ManageGrievances() {
 
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const res = await fetch(`${API}/api/grievances/${id}`, {
+      const res = await apiFetch(`/api/grievances/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...authHeader() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       });
       if (!res.ok) throw new Error();

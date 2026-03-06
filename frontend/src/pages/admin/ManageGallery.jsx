@@ -1,12 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { Plus, Pencil, Trash2, X, Loader2, ImageIcon } from 'lucide-react';
-
-const API = import.meta.env.VITE_API_BASE_URL;
-
-const authHeader = () => ({
-  Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`,
-});
+import apiFetch from '../../utils/apiFetch';
 
 function ManageGallery() {
   const [items, setItems] = useState([]);
@@ -20,7 +15,7 @@ function ManageGallery() {
 
   const fetchAll = async () => {
     try {
-      const res = await fetch(`${API}/api/gallery/admin`, { headers: authHeader() });
+      const res = await apiFetch('/api/gallery/admin');
       setItems(await res.json());
     } catch { toast.error('Failed to load gallery'); }
     finally { setLoading(false); }
@@ -48,10 +43,10 @@ function ManageGallery() {
       fd.append('caption', form.caption);
       if (imageFile) fd.append('galleryImage', imageFile);
 
-      const url = editing ? `${API}/api/gallery/${editing._id}` : `${API}/api/gallery`;
+      const url = editing ? `/api/gallery/${editing._id}` : '/api/gallery';
       const method = editing ? 'PATCH' : 'POST';
 
-      const res = await fetch(url, { method, headers: authHeader(), body: fd });
+      const res = await apiFetch(url, { method, body: fd });
       if (!res.ok) throw new Error();
       toast.success(editing ? 'Gallery item updated' : 'Gallery item added');
       setShowModal(false);
@@ -61,9 +56,9 @@ function ManageGallery() {
 
   const toggleVisible = async (item) => {
     try {
-      const res = await fetch(`${API}/api/gallery/${item._id}`, {
+      const res = await apiFetch(`/api/gallery/${item._id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...authHeader() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isVisible: !item.isVisible }),
       });
       if (!res.ok) throw new Error();
@@ -74,7 +69,7 @@ function ManageGallery() {
   const handleDelete = async (id) => {
     if (!confirm('Delete this gallery item?')) return;
     try {
-      await fetch(`${API}/api/gallery/${id}`, { method: 'DELETE', headers: authHeader() });
+      await apiFetch(`/api/gallery/${id}`, { method: 'DELETE' });
       toast.success('Deleted');
       fetchAll();
     } catch { toast.error('Delete failed'); }

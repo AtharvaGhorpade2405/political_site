@@ -1,12 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { Plus, Pencil, Trash2, X, Loader2, Upload } from 'lucide-react';
-
-const API = import.meta.env.VITE_API_BASE_URL;
-
-const authHeader = () => ({
-  Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`,
-});
+import apiFetch from '../../utils/apiFetch';
 
 function ManageUpdates() {
   const [items, setItems] = useState([]);
@@ -20,7 +15,7 @@ function ManageUpdates() {
 
   const fetchAll = async () => {
     try {
-      const res = await fetch(`${API}/api/updates/admin`, { headers: authHeader() });
+      const res = await apiFetch('/api/updates/admin');
       setItems(await res.json());
     } catch { toast.error('Failed to load updates'); }
     finally { setLoading(false); }
@@ -53,10 +48,10 @@ function ManageUpdates() {
       if (form.date) fd.append('date', form.date);
       if (imageFile) fd.append('updateImage', imageFile);
 
-      const url = editing ? `${API}/api/updates/${editing._id}` : `${API}/api/updates`;
+      const url = editing ? `/api/updates/${editing._id}` : '/api/updates';
       const method = editing ? 'PATCH' : 'POST';
 
-      const res = await fetch(url, { method, headers: authHeader(), body: fd });
+      const res = await apiFetch(url, { method, body: fd });
       if (!res.ok) throw new Error();
       toast.success(editing ? 'Update modified' : 'Update added');
       setShowModal(false);
@@ -66,9 +61,9 @@ function ManageUpdates() {
 
   const toggleVisible = async (item) => {
     try {
-      const res = await fetch(`${API}/api/updates/${item._id}`, {
+      const res = await apiFetch(`/api/updates/${item._id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...authHeader() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isVisible: !item.isVisible }),
       });
       if (!res.ok) throw new Error();
@@ -79,7 +74,7 @@ function ManageUpdates() {
   const handleDelete = async (id) => {
     if (!confirm('Delete this update?')) return;
     try {
-      await fetch(`${API}/api/updates/${id}`, { method: 'DELETE', headers: authHeader() });
+      await apiFetch(`/api/updates/${id}`, { method: 'DELETE' });
       toast.success('Deleted');
       fetchAll();
     } catch { toast.error('Delete failed'); }

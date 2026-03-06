@@ -1,12 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { Plus, Pencil, Trash2, X, Loader2 } from 'lucide-react';
-
-const API = import.meta.env.VITE_API_BASE_URL;
-
-const authHeader = () => ({
-  Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`,
-});
+import apiFetch from '../../utils/apiFetch';
 
 function ManageTestimonials() {
   const [items, setItems] = useState([]);
@@ -19,7 +14,7 @@ function ManageTestimonials() {
 
   const fetchAll = async () => {
     try {
-      const res = await fetch(`${API}/api/testimonials/admin`, { headers: authHeader() });
+      const res = await apiFetch('/api/testimonials/admin');
       setItems(await res.json());
     } catch { toast.error('Failed to load testimonials'); }
     finally { setLoading(false); }
@@ -32,11 +27,11 @@ function ManageTestimonials() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const url = editing ? `${API}/api/testimonials/${editing._id}` : `${API}/api/testimonials`;
+      const url = editing ? `/api/testimonials/${editing._id}` : '/api/testimonials';
       const method = editing ? 'PATCH' : 'POST';
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json', ...authHeader() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
       if (!res.ok) throw new Error();
@@ -48,9 +43,9 @@ function ManageTestimonials() {
 
   const toggleVisible = async (item) => {
     try {
-      const res = await fetch(`${API}/api/testimonials/${item._id}`, {
+      const res = await apiFetch(`/api/testimonials/${item._id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...authHeader() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isVisible: !item.isVisible }),
       });
       if (!res.ok) throw new Error();
@@ -61,7 +56,7 @@ function ManageTestimonials() {
   const handleDelete = async (id) => {
     if (!confirm('Delete this testimonial?')) return;
     try {
-      await fetch(`${API}/api/testimonials/${id}`, { method: 'DELETE', headers: authHeader() });
+      await apiFetch(`/api/testimonials/${id}`, { method: 'DELETE' });
       toast.success('Deleted');
       fetchAll();
     } catch { toast.error('Delete failed'); }

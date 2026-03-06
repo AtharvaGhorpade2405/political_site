@@ -1,12 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { Plus, Pencil, Trash2, X, Loader2, Upload } from 'lucide-react';
-
-const API = import.meta.env.VITE_API_BASE_URL;
-
-const authHeader = () => ({
-  Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`,
-});
+import apiFetch from '../../utils/apiFetch';
 
 function ManageFocusAreas() {
   const [items, setItems] = useState([]);
@@ -20,7 +15,7 @@ function ManageFocusAreas() {
 
   const fetchAll = async () => {
     try {
-      const res = await fetch(`${API}/api/focus-areas/admin`, { headers: authHeader() });
+      const res = await apiFetch('/api/focus-areas/admin');
       setItems(await res.json());
     } catch { toast.error('Failed to load focus areas'); }
     finally { setLoading(false); }
@@ -49,11 +44,11 @@ function ManageFocusAreas() {
       if (iconFile) fd.append('iconImage', iconFile);
 
       const url = editing
-        ? `${API}/api/focus-areas/${editing._id}`
-        : `${API}/api/focus-areas`;
+        ? `/api/focus-areas/${editing._id}`
+        : '/api/focus-areas';
       const method = editing ? 'PATCH' : 'POST';
 
-      const res = await fetch(url, { method, headers: authHeader(), body: fd });
+      const res = await apiFetch(url, { method, body: fd });
       if (!res.ok) throw new Error();
       toast.success(editing ? 'Focus area updated' : 'Focus area added');
       setShowModal(false);
@@ -65,9 +60,9 @@ function ManageFocusAreas() {
 
   const toggleVisible = async (item) => {
     try {
-      const res = await fetch(`${API}/api/focus-areas/${item._id}`, {
+      const res = await apiFetch(`/api/focus-areas/${item._id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...authHeader() },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isVisible: !item.isVisible }),
       });
       if (!res.ok) throw new Error();
@@ -78,7 +73,7 @@ function ManageFocusAreas() {
   const handleDelete = async (id) => {
     if (!confirm('Delete this focus area?')) return;
     try {
-      await fetch(`${API}/api/focus-areas/${id}`, { method: 'DELETE', headers: authHeader() });
+      await apiFetch(`/api/focus-areas/${id}`, { method: 'DELETE' });
       toast.success('Deleted');
       fetchAll();
     } catch { toast.error('Delete failed'); }

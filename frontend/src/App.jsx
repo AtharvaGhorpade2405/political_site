@@ -11,6 +11,7 @@ import ManageUpdates from './pages/admin/ManageUpdates.jsx';
 import ManageGrievances from './pages/admin/ManageGrievances.jsx';
 import ManageTestimonials from './pages/admin/ManageTestimonials.jsx';
 import ManageGallery from './pages/admin/ManageGallery.jsx';
+import ManageAdmins from './pages/admin/ManageAdmins.jsx';
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
             <Route path="grievances" element={<ManageGrievances />} />
             <Route path="testimonials" element={<ManageTestimonials />} />
             <Route path="gallery" element={<ManageGallery />} />
+            <Route path="admins" element={<ManageAdmins />} />
           </Route>
         </Route>
       </Routes>

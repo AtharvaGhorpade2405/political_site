@@ -1,12 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { Save, Loader2, Upload } from 'lucide-react';
-
-const API = import.meta.env.VITE_API_BASE_URL;
-
-const authHeader = () => ({
-  Authorization: `Bearer ${sessionStorage.getItem('adminToken')}`,
-});
+import apiFetch from '../../utils/apiFetch';
 
 const TOGGLE_LABELS = {
   showHero: 'Hero Section',
@@ -32,7 +27,7 @@ function DashboardConfig() {
 
   const fetchConfig = async () => {
     try {
-      const res = await fetch(`${API}/api/config`);
+      const res = await apiFetch('/api/config');
       const data = await res.json();
       setConfig(data);
     } catch (err) {
@@ -85,9 +80,8 @@ function DashboardConfig() {
       if (heroBgFile) fd.append('heroBgImage', heroBgFile);
       if (aboutPortraitFile) fd.append('aboutPortraitImage', aboutPortraitFile);
 
-      const res = await fetch(`${API}/api/config`, {
+      const res = await apiFetch('/api/config', {
         method: 'PUT',
-        headers: authHeader(),
         body: fd,
       });
       if (!res.ok) throw new Error('Save failed');

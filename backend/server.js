@@ -24,6 +24,7 @@ app.use('/api/updates', require('./routes/updateRoutes'));
 app.use('/api/grievances', require('./routes/grievanceRoutes'));
 app.use('/api/testimonials', require('./routes/testimonialRoutes'));
 app.use('/api/gallery', require('./routes/galleryRoutes'));
+app.use('/api/admins', require('./routes/adminUsers'));
 
 // ── Health check ──
 app.get('/', (_req, res) => {
@@ -33,15 +34,14 @@ app.get('/', (_req, res) => {
 // ── Seed default admin ──
 const Admin = require('./models/Admin');
 async function seedAdmin() {
-  try {
-    const exists = await Admin.findOne({ username: 'admin' });
-    if (!exists) {
-      const hashedPassword = await bcrypt.hash('admin', 10);
-      await Admin.create({ username: 'admin', password: hashedPassword });
-      console.log('🌱 Default admin user seeded (admin / admin)');
-    }
-  } catch (err) {
-    console.error('❌ Admin seed error:', err.message);
+  const adminCount = await Admin.countDocuments();
+  if (adminCount === 0) {
+    const initialUsername = process.env.INITIAL_ADMIN_USERNAME;
+    const initialPassword = process.env.INITIAL_ADMIN_PASSWORD;
+    
+    const hashedPassword = await bcrypt.hash(initialPassword, 10);
+    await Admin.create({ username: initialUsername, password: hashedPassword });
+    console.log('Initial admin created from environment variables.');
   }
 }
 
