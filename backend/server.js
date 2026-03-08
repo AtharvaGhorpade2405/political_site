@@ -8,7 +8,13 @@ const bcrypt = require('bcryptjs');
 const app = express();
 
 // ── Middleware ──
-app.use(cors());
+const corsOptions = {
+  origin: ['http://localhost:5173', process.env.FRONTEND_URL],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: false,
+};
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

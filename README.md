@@ -36,6 +36,7 @@ CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 INITIAL_ADMIN_USERNAME=initial_admin_username
 INITIAL_ADMIN_PASSWORD=initial_password
+FRONTEND_URL=http://localhost:5173
 ```
 
 > **Note:** On the first run the server automatically seeds a default admin user:
